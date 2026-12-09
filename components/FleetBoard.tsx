@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { shipCells, placeable } from '../lib/game';
 import type { CellValue } from '../lib/game';
 import { CELL, TEXT } from '../lib/ui';
@@ -44,16 +44,23 @@ export function FleetBoard({
     return () => el.removeEventListener('wheel', onWheel);
   }, [placing, onRotate]);
 
-  // Hover preview during placement
+  // Empty cells where the current ship (length + orientation) cannot be anchored
+  const blocked = useMemo(() => {
+    const out = new Set<number>();
+    if (!placing || currentLen === null) return out;
+    cells.forEach((shipId, i) => {
+      if (shipId !== null) return;
+      const cs = shipCells(i, currentLen, orient === 'h');
+      if (!cs || !placeable(cells, cs)) out.add(i);
+    });
+    return out;
+  }, [placing, cells, currentLen, orient]);
+
+  // Hover preview during placement (only for a valid anchor)
   let preview = new Set<number>();
-  let previewBad = false;
-  if (placing && hover !== null && currentLen !== null) {
+  if (placing && hover !== null && currentLen !== null && !blocked.has(hover)) {
     const cs = shipCells(hover, currentLen, orient === 'h');
-    if (cs && placeable(cells, cs)) {
-      preview = new Set(cs);
-    } else {
-      previewBad = true;
-    }
+    if (cs && placeable(cells, cs)) preview = new Set(cs);
   }
 
   return (
@@ -67,7 +74,7 @@ export function FleetBoard({
           if (placing) {
             if (shipId !== null) cls.push(CELL.ship);
             else if (preview.has(i)) cls.push(CELL.preview);
-            else if (previewBad) cls.push(CELL.previewBad);
+            else if (blocked.has(i)) cls.push(CELL.previewBad);
             cls.push(CELL.clickable);
           } else if (shots[i]) {
             if (shipId !== null && sunk.has(i)) cls.push(CELL.sunk);

@@ -125,8 +125,10 @@ h1 {
   background: #1f9d6b;
 }
 
-.cell.preview-bad {
+.cell.preview-bad,
+.cell.clickable.preview-bad:hover {
   background: #a03838;
+  cursor: not-allowed;
 }
 
 .placement {
