@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { shipCells, placeable } from '../lib/game';
+import { gapBuffer, shipCells, placeable } from '../lib/game';
+import { config } from '../lib/config';
 import type { CellValue } from '../lib/game';
 import { CELL, TEXT } from '../lib/ui';
 import type { Orient } from '../hooks/useSeaBattle';
@@ -44,21 +45,19 @@ export function FleetBoard({
     return () => el.removeEventListener('wheel', onWheel);
   }, [placing, onRotate]);
 
-  // Empty cells where the current ship (length + orientation) cannot be anchored
+  // Gap zone around already placed ships — no ship may touch these cells
   const blocked = useMemo(() => {
-    const out = new Set<number>();
-    if (!placing || currentLen === null) return out;
+    if (!placing) return new Set<number>();
+    const occupied: number[] = [];
     cells.forEach((shipId, i) => {
-      if (shipId !== null) return;
-      const cs = shipCells(i, currentLen, orient === 'h');
-      if (!cs || !placeable(cells, cs)) out.add(i);
+      if (shipId !== null) occupied.push(i);
     });
-    return out;
-  }, [placing, cells, currentLen, orient]);
+    return gapBuffer(occupied, config.gap);
+  }, [placing, cells]);
 
   // Hover preview during placement (only for a valid anchor)
   let preview = new Set<number>();
-  if (placing && hover !== null && currentLen !== null && !blocked.has(hover)) {
+  if (placing && hover !== null && currentLen !== null) {
     const cs = shipCells(hover, currentLen, orient === 'h');
     if (cs && placeable(cells, cs)) preview = new Set(cs);
   }
