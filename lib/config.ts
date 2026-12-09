@@ -8,7 +8,7 @@ export const config = {
   // Minimum gap between ships (in cells)
   gap: 1,
   // Delay between the bot's shots, ms
-  botDelayMs: 50,
+  botDelayMs: 400,
   // Default for the "Fill killed ship space" setting: paint a sunk ship's
   // cells and the gap buffer around it as sunk on the enemy board
   fillSunkShips: true,
